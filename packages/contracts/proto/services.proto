@@ -1,0 +1,88 @@
+syntax = "proto3";
+
+package ynov;
+
+message HealthRequest {}
+
+message HealthResponse {
+  string service = 1;
+  string status = 2;
+}
+
+message GetUserRequest {
+  string id = 1;
+}
+
+message UserRecord {
+  string id = 1;
+  string service = 2;
+  string type = 3;
+  string name = 4;
+  string email = 5;
+}
+
+message SaveUserRequest {
+  UserRecord record = 1;
+}
+
+message UserResponse {
+  UserRecord record = 1;
+}
+
+message GetOrderRequest {
+  string id = 1;
+}
+
+message OrderRecord {
+  string id = 1;
+  string service = 2;
+  string type = 3;
+  string status = 4;
+  double total = 5;
+}
+
+message SaveOrderRequest {
+  OrderRecord record = 1;
+}
+
+message OrderResponse {
+  OrderRecord record = 1;
+}
+
+message GetNotificationRequest {
+  string id = 1;
+}
+
+message NotificationRecord {
+  string id = 1;
+  string service = 2;
+  string type = 3;
+  string channel = 4;
+  string message = 5;
+}
+
+message SaveNotificationRequest {
+  NotificationRecord record = 1;
+}
+
+message NotificationResponse {
+  NotificationRecord record = 1;
+}
+
+service UserService {
+  rpc Health(HealthRequest) returns (HealthResponse);
+  rpc GetUser(GetUserRequest) returns (UserResponse);
+  rpc SaveUser(SaveUserRequest) returns (UserResponse);
+}
+
+service OrderService {
+  rpc Health(HealthRequest) returns (HealthResponse);
+  rpc GetOrder(GetOrderRequest) returns (OrderResponse);
+  rpc SaveOrder(SaveOrderRequest) returns (OrderResponse);
+}
+
+service NotificationService {
+  rpc Health(HealthRequest) returns (HealthResponse);
+  rpc GetNotification(GetNotificationRequest) returns (NotificationResponse);
+  rpc SaveNotification(SaveNotificationRequest) returns (NotificationResponse);
+}

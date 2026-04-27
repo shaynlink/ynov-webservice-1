@@ -1,0 +1,38 @@
+{
+  "name": "ynov-webservice-1",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "pnpm -r --parallel --stream --if-present dev",
+    "dev:gateway": "pnpm --filter @ynov/api-gateway dev",
+    "dev:users": "pnpm --filter @ynov/user-service dev",
+    "dev:orders": "pnpm --filter @ynov/order-service dev",
+    "dev:notifications": "pnpm --filter @ynov/notification-service dev",
+    "test:smoke": "bash scripts/smoke-test.sh",
+    "check": "biome check . && tsc -p tsconfig.json --noEmit",
+    "format": "biome format --write .",
+    "docker:up": "docker compose up --build",
+    "docker:down": "docker compose down -v"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.12.6",
+    "@grpc/proto-loader": "^0.8.0",
+    "@sentry/node": "^8.52.1",
+    "effect": "^3.17.0",
+    "mongodb": "^6.18.0",
+    "redis": "^4.7.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@types/node": "^24.10.1",
+    "@types/bun": "^1.2.10",
+    "dotenv": "^16.4.7",
+    "tsx": "^4.19.2",
+    "typescript": "^5.8.3"
+  }
+}

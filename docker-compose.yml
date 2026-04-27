@@ -1,0 +1,86 @@
+services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  user-service:
+    build:
+      context: .
+    command: bun run apps/user-service/src/main.ts
+    environment:
+      NODE_ENV: development
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      MONGO_URL: mongodb://mongo:27017
+      REDIS_URL: redis://redis:6379
+      USER_SERVICE_PORT: 50051
+      USER_SERVICE_DB: users
+    depends_on:
+      - mongo
+      - redis
+    ports:
+      - "50051:50051"
+
+  order-service:
+    build:
+      context: .
+    command: bun run apps/order-service/src/main.ts
+    environment:
+      NODE_ENV: development
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      MONGO_URL: mongodb://mongo:27017
+      REDIS_URL: redis://redis:6379
+      ORDER_SERVICE_PORT: 50052
+      ORDER_SERVICE_DB: orders
+    depends_on:
+      - mongo
+      - redis
+    ports:
+      - "50052:50052"
+
+  notification-service:
+    build:
+      context: .
+    command: bun run apps/notification-service/src/main.ts
+    environment:
+      NODE_ENV: development
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      MONGO_URL: mongodb://mongo:27017
+      REDIS_URL: redis://redis:6379
+      NOTIFICATION_SERVICE_PORT: 50053
+      NOTIFICATION_SERVICE_DB: notifications
+    depends_on:
+      - mongo
+      - redis
+    ports:
+      - "50053:50053"
+
+  api-gateway:
+    build:
+      context: .
+    command: bun run apps/api-gateway/src/main.ts
+    environment:
+      NODE_ENV: development
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      USER_SERVICE_URL: user-service:50051
+      ORDER_SERVICE_URL: order-service:50052
+      NOTIFICATION_SERVICE_URL: notification-service:50053
+      GATEWAY_PORT: 8080
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - user-service
+      - order-service
+      - notification-service
+      - redis
+    ports:
+      - "8080:8080"
+
+volumes:
+  mongo-data:

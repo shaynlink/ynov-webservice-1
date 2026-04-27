@@ -1,0 +1,1 @@
+export const GATEWAY_CONTEXT = Symbol('GATEWAY_CONTEXT')
